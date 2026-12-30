@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c8f1e6">
+  <title>小猫吃鱼</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #315252;
+      --muted: #7a9a91;
+      --mint: #bdebdc;
+      --deep-mint: #81cbb5;
+      --coral: #ff927e;
+      --cream: #fffaf0;
+      --shadow: 0 16px 40px #528f7c26;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(ellipse at 12% 18%, #ffffffbd 0 3px, transparent 4px),
+        radial-gradient(ellipse at 82% 13%, #ffffffa8 0 4px, transparent 5px),
+        linear-gradient(160deg, #d9f5ec 0%, #bdebdc 52%, #a7ddcf 100%);
+    }
+    button { font: inherit; }
+    .game {
+      position: relative;
+      width: min(100%, 1000px);
+      min-height: 680px;
+      padding: 26px 34px 22px;
+      overflow: hidden;
+      border: 5px solid #fffdf5;
+      border-radius: 34px;
+      background:
+        radial-gradient(ellipse at 50% 100%, #e6faf1 0 24%, transparent 25%),
+        linear-gradient(#f2fcf7 0 64%, #e2f6ea 64% 100%);
+      box-shadow: 0 24px 65px #478a7330, inset 0 0 0 2px #b7e6d5;
+    }
+    .content { position: relative; z-index: 1; }
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark {
+      display: grid;
+      width: 54px;
+      height: 54px;
+      place-items: center;
+      border: 3px solid white;
+      border-radius: 19px;
+      background: #ffdf9a;
+      box-shadow: 0 5px 0 #efc477;
+      font-size: 30px;
+      transform: rotate(-5deg);
+    }
+    h1 { margin: 0; font-size: clamp(25px, 4vw, 36px); letter-spacing: 2px; }
+    .subtitle { margin: 3px 0 0; color: var(--muted); font-size: 13px; letter-spacing: 1px; }
+    .stats { display: flex; align-items: center; gap: 11px; }
+    .stat {
+      min-width: 106px;
+      padding: 9px 14px;
+      border: 2px solid white;
+      border-radius: 18px;
+      background: #fffdf2;
+      box-shadow: 0 4px 0 #d8eadd;
+      text-align: center;
+    }
+    .stat-label { display: block; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 1px; }
+    .stat-value { display: inline-block; min-width: 42px; margin-top: 1px; font-size: 25px; font-weight: 900; }
+    .score-value { color: #f18a69; }
+    .time-value { color: #548f87; }
+    .stat-unit { color: var(--muted); font-size: 12px; }
+    .meter {
+      height: 9px;
+      margin: 20px 3px 0;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #dcefe3;
+      box-shadow: inset 0 2px 3px #4c8c7220;
+    }
+    .meter-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ffbb70, #ff867e); transition: width .35s ease; }
+    .instruction {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+      margin: 17px 0 13px;
+      color: #64877c;
+      font-size: 14px;
+      text-align: center;
+    }
+    .instruction strong { color: #e78368; }
+    .outdoor {
+      position: relative;
+      height: 500px;
+      margin-top: 12px;
+      overflow: hidden;
+      isolation: isolate;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #8bd7f5 0%, #d5f3fc 47%, #a7df89 48%, #72c96d 100%);
+    }
+    .outdoor::before {
+      position: absolute;
+      top: 26px;
+      right: 70px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #ffe98d;
+      box-shadow: 0 0 0 10px #ffe98d36, 0 0 40px #ffe98d9c;
+      content: "";
+    }
+    .cloud {
+      position: absolute;
+      z-index: 1;
+      width: 95px;
+      height: 24px;
+      border-radius: 50px;
+      background: #fff;
+      opacity: .82;
+      filter: drop-shadow(0 3px 1px #6db3d31c);
+      animation: cloud-drift 16s ease-in-out infinite alternate;
+    }
+    .cloud::before, .cloud::after {
+      position: absolute;
+      bottom: 6px;
+      border-radius: 50%;
+      background: inherit;
+      content: "";
+    }
+    .cloud::before { left: 15px; width: 33px; height: 33px; }
+    .cloud::after { left: 42px; width: 26px; height: 26px; }
+    .cloud-one { top: 70px; left: 12%; }
+    .cloud-two { top: 130px; right: 24%; transform: scale(.75); animation-delay: -6s; }
+    @keyframes cloud-drift { to { margin-left: 28px; } }
+    .grass {
+      position: absolute;
+      inset: 49% 0 0;
+      z-index: 1;
+      background:
+        radial-gradient(ellipse at 12% 95%, #54b85d 0 2px, transparent 3px),
+        radial-gradient(ellipse at 84% 72%, #54b85d 0 2px, transparent 3px),
+        linear-gradient(180deg, #96dc7e 0%, #79ce6f 55%, #69bf66 100%);
+    }
+    .grass::before {
+      position: absolute;
+      top: -18px;
+      left: -5%;
+      width: 110%;
+      height: 36px;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      background: #96dc7e;
+      content: "";
+    }
+    .grass::after {
+      position: absolute;
+      inset: 18px 0 0;
+      background: repeating-linear-gradient(110deg, transparent 0 34px, #ffffff12 35px 37px, transparent 38px 73px);
+      content: "";
+      pointer-events: none;
+    }
+    .meadow-flower {
+      position: absolute;
+      z-index: 2;
+      bottom: 32px;
+      font-size: 20px;
+      pointer-events: none;
+    }
+    .flower-one { left: 3%; }
+    .flower-two { left: 39%; bottom: 18px; font-size: 16px; }
+    .flower-three { right: 21%; bottom: 27px; font-size: 17px; }
+    .pond-water {
+      position: absolute;
+      inset: 20px 7% 34%;
+      z-index: 2;
+      overflow: hidden;
+      border: 8px solid #c3df9d;
+      border-radius: 48% 52% 42% 58% / 23% 20% 22% 18%;
+      background:
+        radial-gradient(ellipse at 30% 25%, #d6fbf363 0 3px, transparent 4px),
+        radial-gradient(ellipse at 70% 67%, #d6fbf34f 0 4px, transparent 5px),
+        linear-gradient(145deg, #6bd3d7, #42b7cf 54%, #4aaec3);
+      box-shadow: inset 0 0 0 3px #ffffff40, inset 0 -15px 22px #277d9b55, 0 9px 0 #578f5280;
+    }
+    .pond-water::before {
+      position: absolute;
+      inset: 10px;
+      z-index: 1;
+      border: 2px solid #e5fff34a;
+      border-radius: inherit;
+      content: "";
+      pointer-events: none;
+    }
+    .water-glint {
+      position: absolute;
+      z-index: 1;
+      width: 70px;
+      height: 15px;
+      border-top: 3px solid #e9ffef9c;
+      border-radius: 50%;
+      opacity: .85;
+      pointer-events: none;
+    }
+    .glint-one { top: 26%; left: 19%; transform: rotate(-8deg); }
+    .glint-two { top: 63%; right: 22%; transform: rotate(9deg) scale(.8); }
+    .lily-pad {
+      position: absolute;
+      z-index: 1;
+      width: 42px;
+      height: 23px;
+      border-radius: 80% 12% 75% 20%;
+      background: linear-gradient(145deg, #7ecb71, #429b61);
+      box-shadow: 0 3px 2px #267b6752;
+      transform: rotate(-18deg);
+    }
+    .lily-pad::after { position: absolute; top: 0; right: 1px; width: 15px; height: 13px; border-right: 2px solid #b9e7a0; border-radius: 0 100% 0 0; content: ""; }
+    .pad-one { top: 19%; right: 16%; }
+    .pad-two { right: 10%; bottom: 22%; transform: rotate(22deg) scale(.76); }
+    .pond-label {
+      position: absolute;
+      top: 13px;
+      left: 9%;
+      z-index: 5;
+      padding: 6px 12px;
+      border: 1px solid #ffffffad;
+      border-radius: 15px;
+      color: #347c81;
+      background: #effff0db;
+      box-shadow: 0 3px 0 #2d8e8c26;
+      font-size: 12px;
+      font-weight: 900;
+      pointer-events: none;
+    }
+    .scene-count {
+      position: absolute;
+      top: 13px;
+      right: 10%;
+      z-index: 5;
+      padding: 6px 11px;
+      border: 1px solid #ffffffbd;
+      border-radius: 14px;
+      color: #477a74;
+      background: #fffdf1d9;
+      font-size: 12px;
+      font-weight: 800;
+      pointer-events: none;
+    }
+    .fish-field {
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      pointer-events: none;
+    }
+    .fish {
+      position: absolute;
+      top: var(--top);
+      left: var(--left);
+      z-index: 1;
+      display: grid;
+      width: 68px;
+      height: 44px;
+      padding: 0;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: grab;
+      touch-action: none;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) rotate(var(--tilt, 0deg));
+      transition: transform .18s ease, filter .18s;
+      animation: swim var(--swim, 2.8s) ease-in-out infinite alternate;
+    }
+    .fish:hover { z-index: 5; animation-play-state: paused; transform: translate(-50%, -50%) translateY(-5px) rotate(-5deg) scale(1.12); filter: drop-shadow(0 0 7px #fff8ba); }
+    .fish.selected { z-index: 5; filter: drop-shadow(0 0 8px #fff2a4) drop-shadow(0 4px 2px #47754970); transform: translate(-50%, -50%) scale(1.13); }
+    .fish:disabled { cursor: default; }
+    .fish svg { width: 68px; height: 42px; overflow: visible; filter: drop-shadow(0 3px 2px #226d7855); }
+    @keyframes swim {
+      from { transform: translate(-50%, -50%) translateX(-9px) rotate(-3deg); }
+      to { transform: translate(-50%, -50%) translateX(9px) rotate(3deg); }
+    }
+    .fish:focus-visible, .cat-card:focus-visible, .primary:focus-visible { outline: 4px solid #f5a465; outline-offset: 3px; }
+    .cats {
+      position: absolute;
+      z-index: 3;
+      inset: 0;
+    }
+    .cat-card {
+      position: absolute;
+      bottom: 5px;
+      display: flex;
+      width: 30%;
+      height: 220px;
+      align-items: flex-end;
+      gap: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      cursor: pointer;
+      text-align: left;
+      transition: transform .2s, filter .2s;
+    }
+    .cat-card[data-cat="white"] { left: 8%; }
+    .cat-card[data-cat="gray"] { left: 42%; }
+    .cat-card:hover, .cat-card.over { transform: translateY(-3px); filter: drop-shadow(0 0 8px #fff2a4); }
+    .cat-card.wrong { animation: wrong-wiggle .32s ease-in-out 2; filter: drop-shadow(0 0 7px #ff8c86); }
+    @keyframes wrong-wiggle { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+    .cat-drawing { position: relative; z-index: 1; flex: 0 0 175px; width: 149px; height: 175px; filter: drop-shadow(0 5px 3px #386f3d42); }
+    .cat-info { display: grid; min-width: 110px; justify-items: center; margin: 0 0 22px -7px; padding: 8px 11px; border: 2px solid #ffffffcf; border-radius: 17px; background: #fffdf1e8; box-shadow: 0 4px 0 #57955738; text-align: center; }
+    .cat-name { display: block; color: var(--ink); font-size: 18px; font-weight: 900; }
+    .cat-hint { display: block; margin-top: 3px; color: #789489; font-size: 11px; line-height: 1.4; }
+    .cat-count { display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; padding: 4px 8px; border-radius: 14px; color: #598879; background: #e8f5e9; font-size: 11px; font-weight: 800; }
+    .heart { display: inline-block; margin-left: 4px; color: #f4968c; font-size: 14px; }
+    .munch { position: absolute; z-index: 3; left: 38%; top: 15px; font-size: 21px; opacity: 0; transform: scale(.5) rotate(-20deg); }
+    .cat-card.eating .munch { animation: munch .8s ease both; }
+    @keyframes munch { 20% { opacity: 1; transform: scale(1.25) rotate(8deg); } 70% { opacity: 1; transform: scale(1) rotate(-6deg); } }
+    .cat-card.eating .cat-drawing { animation: chew .25s ease-in-out 3; }
+    @keyframes chew { 50% { transform: translateY(-5px) rotate(3deg); } }
+    .trash-bin {
+      position: absolute;
+      right: 4%;
+      bottom: 14px;
+      z-index: 3;
+      display: grid;
+      width: 14%;
+      min-width: 92px;
+      justify-items: center;
+      gap: 3px;
+      padding: 0;
+      border: 0;
+      border-radius: 15px;
+      color: #536c68;
+      background: transparent;
+      cursor: pointer;
+      transition: transform .18s, filter .18s;
+    }
+    .trash-bin:hover, .trash-bin.over { transform: translateY(-4px); filter: drop-shadow(0 0 8px #fff2a4); }
+    .street-bin-art { position: relative; display: block; width: 74px; height: 103px; filter: drop-shadow(0 5px 3px #315e3a52); }
+    .bin-lid {
+      position: absolute;
+      top: 16px;
+      left: 5px;
+      right: 5px;
+      z-index: 2;
+      height: 13px;
+      border: 2px solid #465f64;
+      border-radius: 5px 5px 3px 3px;
+      background: #718b8e;
+      transition: transform .15s;
+    }
+    .bin-lid::before { position: absolute; top: -6px; left: 19px; width: 25px; height: 5px; border-radius: 4px 4px 0 0; background: #465f64; content: ""; }
+    .bin-body {
+      position: absolute;
+      inset: 29px 11px 4px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 2px solid #496267;
+      border-radius: 4px 4px 10px 10px;
+      background: repeating-linear-gradient(90deg, #657f82 0 5px, #829a9b 6px 9px, #617a7d 10px 14px);
+      box-shadow: inset 0 4px 0 #a7bbac4d;
+    }
+    .bin-recycle { color: #e9f2d9; font-size: 25px; line-height: 1; text-shadow: 0 1px 2px #40595b; }
+    .bin-foot { position: absolute; right: 16px; bottom: 0; left: 16px; height: 6px; border-radius: 0 0 5px 5px; background: #465f64; }
+    .trash-bin.over .bin-lid { transform: rotate(-14deg) translateY(-4px); }
+    .trash-copy { display: grid; justify-items: center; padding: 5px 9px; border: 1px solid #ffffffba; border-radius: 14px; background: #fffdf0d9; font-size: 12px; font-weight: 900; text-align: center; white-space: nowrap; }
+    .trash-copy small { display: block; margin-top: 2px; color: #718880; font-size: 9px; font-weight: 600; }
+    .trash-count { margin: 3px 0 0; color: #bf7d73; font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .net-tool {
+      position: absolute;
+      top: 40%;
+      right: 7%;
+      z-index: 7;
+      display: grid;
+      width: 102px;
+      justify-items: center;
+      gap: 1px;
+      padding: 0;
+      border: 0;
+      color: #75543f;
+      background: transparent;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .net-tool:active { cursor: grabbing; }
+    .net-visual { position: relative; display: block; width: 83px; height: 105px; filter: drop-shadow(0 4px 2px #275f6155); }
+    .net-visual svg { width: 100%; height: 100%; overflow: visible; }
+    .net-caught { position: absolute; top: 12px; left: 18px; display: grid; width: 48px; height: 34px; place-items: center; transform: rotate(-8deg); }
+    .net-caught:empty { display: none; }
+    .net-caught svg { width: 49px; height: 30px; }
+    .net-status {
+      max-width: 112px;
+      padding: 5px 8px;
+      border: 1px solid #ffffffc7;
+      border-radius: 12px;
+      background: #fffdf0e8;
+      box-shadow: 0 3px 0 #617f5b38;
+      font-size: 10px;
+      font-weight: 900;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .net-tool.carrying .net-status { color: #327985; background: #f4ffdf; }
+    .net-tool.in-hand { opacity: 0; pointer-events: none; }
+    @media (hover: none) {
+      .net-tool.in-hand { opacity: 1; pointer-events: auto; }
+    }
+    .net-ghost {
+      position: fixed;
+      z-index: 30;
+      display: grid;
+      width: 102px;
+      justify-items: center;
+      pointer-events: none;
+      transform: translate(-50%, -30px);
+      filter: drop-shadow(0 7px 5px #315e3a60);
+    }
+    .net-ghost .net-visual { width: 92px; height: 116px; }
+    .net-ghost .net-status { display: none; }
+    .net-tool.dragging { opacity: .3; }
+    .fish.just-dropped { animation: fish-splash .55s ease-out both; }
+    .fish.just-dropped:disabled { pointer-events: none; }
+    @keyframes fish-splash {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.45); }
+      70% { opacity: 1; transform: translate(-50%, -50%) scale(1.16); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    .game-message { min-height: 18px; margin: 7px 0 -2px; color: #b27867; font-size: 12px; font-weight: 700; text-align: center; }
+    .toast {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 4;
+      color: #ef8264;
+      font-size: 25px;
+      font-weight: 900;
+      pointer-events: none;
+      animation: scorepop .9s ease-out forwards;
+      text-shadow: 0 2px white;
+    }
+    @keyframes scorepop { from { opacity: 0; transform: translate(-50%, 10px) scale(.7); } 20% { opacity: 1; transform: translate(-50%, -8px) scale(1.1); } to { opacity: 0; transform: translate(-50%, -43px) scale(1); } }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 18px 3px 0;
+      color: #89a69a;
+      font-size: 12px;
+    }
+    .footer .credit { color: #91a69a; font-size: 11px; }
+    .overlay {
+      position: absolute;
+      z-index: 8;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background: #e5f6ecb8;
+      backdrop-filter: blur(5px);
+      transition: opacity .25s, visibility .25s;
+    }
+    .overlay.hidden { visibility: hidden; opacity: 0; pointer-events: none; }
+    .dialog {
+      width: min(100%, 390px);
+      padding: 28px 30px 27px;
+      border: 4px solid white;
+      border-radius: 32px;
+      background: #fffdf3;
+      box-shadow: 0 14px 0 #c4e5d4, 0 25px 50px #39795c26;
+      text-align: center;
+    }
+    .dialog-art { margin-bottom: 3px; font-size: 50px; letter-spacing: -9px; }
+    .dialog h2 { margin: 5px 0 8px; font-size: 27px; }
+    .dialog p { margin: 0 auto 20px; color: #779287; font-size: 14px; line-height: 1.8; }
+    .primary {
+      min-width: 170px;
+      padding: 13px 25px;
+      border: 0;
+      border-radius: 18px;
+      color: white;
+      background: linear-gradient(135deg, #ffab6f, #ff887c);
+      box-shadow: 0 5px 0 #e87970;
+      cursor: pointer;
+      font-size: 17px;
+      font-weight: 900;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .primary:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #e87970; }
+    .primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #e87970; }
+    @media (max-width: 660px) {
+      body { padding: 10px; }
+      .game { min-height: min(760px, calc(100vh - 20px)); padding: 18px 15px 14px; border-width: 4px; border-radius: 27px; }
+      .topline { align-items: flex-start; }
+      .brand { gap: 8px; }
+      .brand-mark { width: 43px; height: 43px; border-radius: 15px; font-size: 25px; }
+      h1 { font-size: 24px; letter-spacing: 1px; }
+      .subtitle { font-size: 11px; }
+      .stats { gap: 6px; }
+      .stat { min-width: 72px; padding: 7px 8px; border-radius: 14px; }
+      .stat-value { font-size: 21px; }
+      .stat-label { font-size: 9px; }
+      .outdoor { height: 475px; border-radius: 18px; }
+      .outdoor::before { top: 20px; right: 28px; width: 46px; height: 46px; }
+      .cloud-one { left: 8%; top: 65px; transform: scale(.72); transform-origin: left center; }
+      .cloud-two { right: 20%; top: 120px; transform: scale(.58); }
+      .pond-water { inset: 16px 3% 34%; border-width: 6px; }
+      .pond-label { top: 9px; left: 8%; padding: 5px 8px; font-size: 10px; }
+      .scene-count { top: 8px; right: 8%; left: auto; padding: 5px 7px; font-size: 9px; }
+      .lily-pad { width: 32px; height: 18px; }
+      .fish { width: 48px; height: 32px; }
+      .fish svg { width: 48px; height: 30px; }
+      .net-tool { top: 39%; right: 3%; width: 75px; }
+      .net-visual { width: 65px; height: 83px; }
+      .net-caught { top: 9px; left: 14px; width: 38px; height: 28px; }
+      .net-caught svg { width: 40px; height: 25px; }
+      .net-status { max-width: 85px; padding: 4px 6px; font-size: 8px; }
+      .net-ghost { width: 82px; transform: translate(-50%, -24px); }
+      .net-ghost .net-visual { width: 76px; height: 98px; }
+      .cat-card { bottom: 4px; width: 43%; height: 176px; flex-direction: column; align-items: center; justify-content: flex-end; }
+      .cat-card[data-cat="white"] { left: 0; }
+      .cat-card[data-cat="gray"] { left: 41%; width: 42%; }
+      .cat-drawing { flex: 0 0 124px; width: 106px; height: 124px; }
+      .cat-info { min-width: 0; max-width: 100%; margin: -1px 0 7px; padding: 4px 7px; border-radius: 13px; }
+      .cat-name { font-size: 14px; }
+      .cat-hint { display: none; }
+      .cat-count { margin-top: 3px; padding: 3px 6px; font-size: 9px; }
+      .heart { font-size: 11px; }
+      .munch { left: 43%; top: 39px; font-size: 17px; }
+      .trash-bin { right: 0; bottom: 8px; width: 17%; min-width: 0; gap: 2px; }
+      .street-bin-art { width: 48px; height: 70px; }
+      .bin-lid { top: 11px; left: 3px; right: 3px; height: 10px; }
+      .bin-lid::before { top: -5px; left: 12px; width: 18px; height: 4px; }
+      .bin-body { inset: 21px 8px 3px; }
+      .bin-recycle { font-size: 17px; }
+      .bin-foot { right: 11px; left: 11px; height: 4px; }
+      .trash-copy { padding: 3px 5px; border-radius: 10px; font-size: 9px; }
+      .trash-copy small { display: none; }
+      .trash-count { margin-top: 2px; font-size: 8px; }
+      .footer { margin-top: 15px; font-size: 10px; }
+      .footer .credit { font-size: 10px; }
+      .instruction { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game" aria-label="小猫吃鱼游戏">
+    <div class="content">
+      <header class="topline">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">🐟</div>
+          <div>
+            <h1>小猫吃鱼</h1>
+            <p class="subtitle">两只小馋猫 · 捕鱼大作战</p>
+          </div>
+        </div>
+        <div class="stats" aria-live="polite">
+          <div class="stat">
+            <span class="stat-label">合计得分</span>
+            <span class="stat-value score-value" id="score">0</span><span class="stat-unit"> / 100</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">剩余时间</span>
+            <span class="stat-value time-value" id="time">120</span><span class="stat-unit"> 秒</span>
+          </div>
+        </div>
+      </header>
+      <div class="meter" aria-label="胜利进度"><div class="meter-fill" id="meter"></div></div>
+      <p class="instruction"><span aria-hidden="true">✨</span> 拖动鱼网兜鱼，捞到后网会一直跟着你；直接移到猫咪或垃圾桶</p>
+      <p class="game-message" id="game-message" aria-live="polite">拖动鱼网捞鱼，再喂给草地上的猫猫！</p>
+      <section class="outdoor" id="outdoor" aria-label="鱼塘、池边草地和小猫">
+        <span class="cloud cloud-one" aria-hidden="true"></span>
+        <span class="cloud cloud-two" aria-hidden="true"></span>
+        <div class="grass" aria-hidden="true"></div>
+        <span class="meadow-flower flower-one" aria-hidden="true">🌼</span>
+        <span class="meadow-flower flower-two" aria-hidden="true">🌱</span>
+        <span class="meadow-flower flower-three" aria-hidden="true">🍀</span>
+        <div class="pond-water" id="pond-water" aria-label="鱼塘">
+          <span class="water-glint glint-one" aria-hidden="true"></span>
+          <span class="water-glint glint-two" aria-hidden="true"></span>
+          <span class="lily-pad pad-one" aria-hidden="true"></span>
+          <span class="lily-pad pad-two" aria-hidden="true"></span>
+          <span class="pond-label">🐟 小鱼塘</span>
+          <span class="scene-count" id="fish-count" aria-live="polite">好多小鱼在游泳！</span>
+          <div class="fish-field" id="fish-field" aria-label="鱼塘里的小鱼"></div>
+        </div>
+        <button class="net-tool" id="net-tool" type="button" aria-label="拖动鱼网到鱼塘里捞鱼">
+          <span class="net-visual">
+            <svg viewBox="0 0 100 130" aria-hidden="true">
+              <ellipse cx="50" cy="35" rx="37" ry="26" fill="#a9e8e65c" stroke="#996b4b" stroke-width="6"/>
+              <path d="M20 31 L35 56 M34 12 L42 59 M50 9 L50 60 M66 12 L58 59 M80 31 L65 56 M27 45 L70 44 M35 54 L62 54" fill="none" stroke="#f1f5d4" stroke-width="2" opacity=".95"/>
+              <path d="M42 55 L56 57 L78 119" fill="none" stroke="#a26e4d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M71 103 L83 118" fill="none" stroke="#6f9b63" stroke-width="10" stroke-linecap="round"/>
+            </svg>
+            <span class="net-caught" id="net-caught"></span>
+          </span>
+          <span class="net-status" id="net-status">拖动鱼网捞鱼</span>
+        </button>
+        <section class="cats" aria-label="草地上的小猫">
+        <button class="cat-card" type="button" data-cat="white" aria-label="喂白猫，只吃蓝色鱼">
+          <span class="munch" aria-hidden="true">💖</span>
+          <svg class="cat-drawing" viewBox="0 0 140 165" role="img" aria-label="全身白色小猫">
+            <path d="M36 117 C16 123 13 105 25 96 C34 89 43 97 39 104" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+            <ellipse cx="72" cy="116" rx="38" ry="39" fill="#fff" stroke="#e6e8df" stroke-width="2"/>
+            <path d="M42 57 L42 24 Q43 18 49 23 L64 38 Q72 35 80 38 L96 22 Q102 18 103 25 L103 58" fill="#fff" stroke="#e6e8df" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M49 30 L59 42 M96 30 L85 42" stroke="#f4a2a0" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="72" cy="68" rx="42" ry="37" fill="#fff" stroke="#e6e8df" stroke-width="2"/>
+            <path d="M51 67 Q56 74 61 67 M83 67 Q88 74 93 67" fill="none" stroke="#53736a" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M68 78 Q72 82 76 78" fill="none" stroke="#e88d91" stroke-width="3" stroke-linecap="round"/>
+            <path d="M69 83 Q72 89 75 83" fill="none" stroke="#748b7c" stroke-width="2" stroke-linecap="round"/>
+            <path d="M36 78 L53 79 M37 85 L54 82 M108 78 L91 79 M107 85 L90 82" stroke="#bbc7b9" stroke-width="1.7" stroke-linecap="round"/>
+            <circle cx="41" cy="71" r="4" fill="#f7b6ae"/><circle cx="103" cy="71" r="4" fill="#f7b6ae"/>
+            <ellipse cx="54" cy="145" rx="17" ry="8" fill="#fff" stroke="#e6e8df" stroke-width="2"/>
+            <ellipse cx="89" cy="145" rx="17" ry="8" fill="#fff" stroke="#e6e8df" stroke-width="2"/>
+            <path d="M49 146 Q54 149 59 146 M84 146 Q89 149 94 146" fill="none" stroke="#f4a2a0" stroke-width="2" stroke-linecap="round"/>
+            <path d="M52 108 Q72 98 92 108" fill="none" stroke="#f1eee5" stroke-width="2"/>
+          </svg>
+          <span class="cat-info"><span class="cat-name">白猫 <span class="heart">♥</span></span><span class="cat-hint">只吃蓝色鱼哦</span><span class="cat-count">🐟 已吃 <span id="white-eaten">0</span> 条</span></span>
+        </button>
+        <button class="cat-card" type="button" data-cat="gray" aria-label="喂灰猫，只吃黄色鱼">
+          <span class="munch" aria-hidden="true">💖</span>
+          <svg class="cat-drawing" viewBox="0 0 140 165" role="img" aria-label="全身灰色小猫">
+            <path d="M103 119 C125 124 128 106 116 97 C107 90 98 98 102 105" fill="none" stroke="#929ba7" stroke-width="12" stroke-linecap="round"/>
+            <ellipse cx="70" cy="116" rx="38" ry="39" fill="#a8b0bd" stroke="#8994a1" stroke-width="2"/>
+            <path d="M40 57 L40 24 Q41 18 47 23 L62 38 Q70 35 78 38 L94 22 Q100 18 101 25 L101 58" fill="#a8b0bd" stroke="#8994a1" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M47 30 L57 42 M94 30 L83 42" stroke="#df9c9d" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="70" cy="68" rx="42" ry="37" fill="#a8b0bd" stroke="#8994a1" stroke-width="2"/>
+            <path d="M49 67 Q54 74 59 67 M81 67 Q86 74 91 67" fill="none" stroke="#495e67" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M66 78 Q70 82 74 78" fill="none" stroke="#da878b" stroke-width="3" stroke-linecap="round"/>
+            <path d="M67 83 Q70 89 73 83" fill="none" stroke="#60717a" stroke-width="2" stroke-linecap="round"/>
+            <path d="M34 78 L51 79 M35 85 L52 82 M106 78 L89 79 M105 85 L88 82" stroke="#778490" stroke-width="1.7" stroke-linecap="round"/>
+            <circle cx="39" cy="71" r="4" fill="#edaaa6"/><circle cx="101" cy="71" r="4" fill="#edaaa6"/>
+            <ellipse cx="52" cy="145" rx="17" ry="8" fill="#a8b0bd" stroke="#8994a1" stroke-width="2"/>
+            <ellipse cx="87" cy="145" rx="17" ry="8" fill="#a8b0bd" stroke="#8994a1" stroke-width="2"/>
+            <path d="M47 146 Q52 149 57 146 M82 146 Q87 149 92 146" fill="none" stroke="#df9c9d" stroke-width="2" stroke-linecap="round"/>
+            <path d="M49 45 Q70 55 91 45" fill="none" stroke="#8c95a3" stroke-width="2" opacity=".7"/>
+            <path d="M50 108 Q70 98 90 108" fill="none" stroke="#8994a1" stroke-width="2"/>
+          </svg>
+          <span class="cat-info"><span class="cat-name">灰猫 <span class="heart">♥</span></span><span class="cat-hint">只吃黄色鱼哦</span><span class="cat-count">🐟 已吃 <span id="gray-eaten">0</span> 条</span></span>
+        </button>
+        </section>
+        <button class="trash-bin" id="trash-bin" type="button" aria-label="草地上的街边垃圾桶，丢弃选中的鱼">
+          <span class="street-bin-art" aria-hidden="true">
+            <span class="bin-lid"></span>
+            <span class="bin-body"><span class="bin-recycle">♻</span></span>
+            <span class="bin-foot"></span>
+          </span>
+          <span class="trash-copy"><span>垃圾桶</span><small>粉鱼、紫鱼扔这里</small><span class="trash-count">已丢弃 <span id="discarded">0</span> 条</span></span>
+        </button>
+      </section>
+      <footer class="footer"><span>🐾 两只猫咪的分数加起来哦</span><span class="credit">孙梓涵设计</span></footer>
+    </div>
+    <div class="overlay" id="overlay">
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+        <div class="dialog-art" aria-hidden="true">🐱 🐟 🐈</div>
+        <h2 id="dialog-title">准备好喂猫猫了吗？</h2>
+        <p id="dialog-copy">拖动鱼网兜鱼，再移动到池边的小猫喂鱼<br>捞到鱼后鱼网会一直跟着你，不用重新拿<br>白猫吃蓝鱼、灰猫吃黄鱼；2 分钟合计 100 分获胜！</p>
+        <button class="primary" id="start" type="button">开始游戏</button>
+      </div>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const field = document.querySelector("#fish-field");
+      const scoreEl = document.querySelector("#score");
+      const timeEl = document.querySelector("#time");
+      const meter = document.querySelector("#meter");
+      const overlay = document.querySelector("#overlay");
+      const title = document.querySelector("#dialog-title");
+      const copy = document.querySelector("#dialog-copy");
+      const startButton = document.querySelector("#start");
+      const fishCount = document.querySelector("#fish-count");
+      const message = document.querySelector("#game-message");
+      const trashBin = document.querySelector("#trash-bin");
+      const discardedEl = document.querySelector("#discarded");
+      const netTool = document.querySelector("#net-tool");
+      const netCaught = document.querySelector("#net-caught");
+      const netStatus = document.querySelector("#net-status");
+      const game = document.querySelector(".game");
+      const cats = [...document.querySelectorAll(".cat-card")];
+      const palettes = [
+        { color: "blue", name: "蓝色鱼", body: "#78baf2", fin: "#4e94d2", belly: "#d8f0ff" },
+        { color: "yellow", name: "黄色鱼", body: "#ffce68", fin: "#f1a949", belly: "#fff0b7" },
+        { color: "pink", name: "粉色鱼", body: "#f28fbd", fin: "#dc6da1", belly: "#ffe0eb" },
+        { color: "purple", name: "紫色鱼", body: "#9c9bea", fin: "#7676d0", belly: "#d8d5ff" }
+      ];
+      const species = ["小丑鱼", "金鱼", "泡泡鱼", "月亮鱼"];
+      const eatCounts = { white: 0, gray: 0 };
+      const allowedColors = { white: "blue", gray: "yellow" };
+      const colorNames = { blue: "蓝色", yellow: "黄色", pink: "粉色", purple: "紫色" };
+      const defaultMessage = "鱼网拿在手里，兜到鱼就拖向猫猫！";
+      let score = 0;
+      let discarded = 0;
+      let seconds = 120;
+      let timer = null;
+      let rainTimer = null;
+      let running = false;
+      let caughtFish = null;
+      let fishId = 0;
+      let netDrag = null;
+      let netGhost = null;
+      let netHeld = false;
+
+      function fishSvg(palette, variant) {
+        const stripe = variant % 3 === 0
+          ? `<path d="M39 14 Q34 23 39 34 M54 13 Q49 23 54 36" fill="none" stroke="#fff8dc" stroke-width="4" opacity=".92"/>`
+          : variant % 3 === 1
+            ? `<circle cx="43" cy="22" r="3" fill="#fff7df"/><circle cx="54" cy="28" r="2.4" fill="#fff7df"/>`
+            : `<path d="M38 18 Q47 15 57 19" fill="none" stroke="#ffffffc9" stroke-width="3" stroke-linecap="round"/>`;
+        return `<svg viewBox="0 0 86 48" aria-hidden="true">
+          <path d="M21 24 C11 19 8 14 6 12 Q5 23 7 35 Q14 30 21 28" fill="${palette.fin}"/>
+          <path d="M20 24 C30 8 55 8 68 23 C56 40 31 40 20 26 Z" fill="${palette.body}"/>
+          <path d="M25 26 C37 22 50 23 61 28 C53 35 38 37 27 32 Z" fill="${palette.belly}" opacity=".8"/>
+          ${stripe}
+          <path d="M68 23 Q77 15 80 14 Q80 24 80 34 Q73 28 68 26" fill="${palette.fin}"/>
+          <circle cx="29" cy="20" r="2.7" fill="#fff"/><circle cx="30" cy="20" r="1.5" fill="#39545b"/>
+          <path d="M23 29 Q27 32 31 29" fill="none" stroke="#855d60" stroke-width="1" stroke-linecap="round"/>
+          <path d="M38 11 Q43 5 48 11" fill="${palette.fin}" opacity=".9"/>
+        </svg>`;
+      }
+
+      function addFish({ fromRain = false, index, left, top, spot } = {}) {
+        if (index === undefined) index = Math.floor(Math.random() * palettes.length);
+        const palette = palettes[index];
+        const fish = document.createElement("button");
+        fish.type = "button";
+        fish.className = "fish";
+        fish.disabled = fromRain;
+        fish.dataset.id = String(++fishId);
+        fish.dataset.color = palette.color;
+        fish.dataset.paletteIndex = String(index);
+        fish.dataset.spot = spot || "";
+        fish.style.setProperty("--left", `${left}%`);
+        fish.style.setProperty("--top", `${top}%`);
+        fish.style.setProperty("--tilt", `${Math.round(Math.random() * 16 - 8)}deg`);
+        fish.style.setProperty("--swim", `${2.2 + Math.random() * 2}s`);
+        fish.setAttribute("aria-label", `${species[index]}（${palette.name}），用鱼网兜取`);
+        fish.innerHTML = fishSvg(palettes[index], index + fishId);
+        field.append(fish);
+        if (fromRain) {
+          fish.classList.add("just-dropped");
+          window.setTimeout(() => {
+            if (fish.isConnected) {
+              fish.classList.remove("just-dropped");
+              fish.disabled = false;
+            }
+          }, 600);
+        }
+        updateFishCount();
+        return fish;
+      }
+
+      function updateFishCount() {
+        const count = field.children.length;
+        fishCount.textContent = count ? `池里有 ${count} 条鱼` : "鱼塘里暂时没有鱼啦";
+      }
+
+      function updateNetTool() {
+        netCaught.innerHTML = caughtFish
+          ? fishSvg(palettes[caughtFish.index], caughtFish.id)
+          : "";
+        netTool.classList.toggle("carrying", Boolean(caughtFish));
+        netTool.classList.toggle("in-hand", netHeld);
+        netStatus.textContent = caughtFish
+          ? `${colorNames[caughtFish.color]}鱼捞到啦`
+          : netHeld ? "鱼网拿在手里" : "拖动鱼网捞鱼";
+        netTool.setAttribute("aria-label", caughtFish
+          ? `${colorNames[caughtFish.color]}鱼已捞到，拖动鱼网喂猫或丢弃`
+          : netHeld ? "鱼网在手里，移动到鱼塘捞鱼，再拖给小猫" : "拖动鱼网到鱼塘里捞鱼");
+        updateNetGhost();
+      }
+
+      function updateNetGhost() {
+        const preview = netGhost?.querySelector(".net-caught");
+        if (preview) {
+          preview.innerHTML = caughtFish
+            ? fishSvg(palettes[caughtFish.index], caughtFish.id)
+            : "";
+        }
+      }
+
+      function updateScore() {
+        scoreEl.textContent = String(score);
+        meter.style.width = `${Math.min(100, score)}%`;
+      }
+
+      function showMessage(text) {
+        message.textContent = text;
+        window.setTimeout(() => {
+          if (message.textContent === text) message.textContent = defaultMessage;
+        }, 1800);
+      }
+
+      function replenishFish() {
+        window.setTimeout(() => {
+          if (running && field.children.length < fishLimit()) dropFish();
+        }, 300);
+      }
+
+      function eat(fish, cat) {
+        if (!running || !fish || !cat) return;
+        const catName = cat.dataset.cat === "white" ? "白猫" : "灰猫";
+        const requiredColor = allowedColors[cat.dataset.cat];
+        if (fish.color !== requiredColor) {
+          cat.classList.remove("wrong");
+          void cat.offsetWidth;
+          cat.classList.add("wrong");
+          window.setTimeout(() => cat.classList.remove("wrong"), 700);
+          showMessage(`${catName}只吃${colorNames[requiredColor]}鱼哦！`);
+          return;
+        }
+        const catRect = cat.getBoundingClientRect();
+        const toast = document.createElement("span");
+        toast.className = "toast";
+        toast.textContent = "+5";
+        toast.style.left = `${Math.max(15, Math.min(game.clientWidth - 35, catRect.left - game.getBoundingClientRect().left + catRect.width / 2))}px`;
+        toast.style.top = `${Math.max(100, catRect.top - game.getBoundingClientRect().top + 12)}px`;
+        game.append(toast);
+        window.setTimeout(() => toast.remove(), 950);
+        caughtFish = null;
+        updateNetTool();
+        score += 5;
+        eatCounts[cat.dataset.cat] += 1;
+        document.querySelector(`#${cat.dataset.cat}-eaten`).textContent = String(eatCounts[cat.dataset.cat]);
+        updateScore();
+        updateFishCount();
+        showMessage(`${catName}吃到${colorNames[requiredColor]}鱼啦，+5 分！鱼网还在手里。`);
+        cat.classList.remove("eating");
+        void cat.offsetWidth;
+        cat.classList.add("eating");
+        window.setTimeout(() => cat.classList.remove("eating"), 850);
+        replenishFish();
+        if (score >= 100) endGame(true);
+      }
+
+      function fishLimit() {
+        return field.clientWidth < 520 ? 10 : 14;
+      }
+
+      function dropFish({ index = Math.floor(Math.random() * palettes.length) } = {}) {
+        const compact = field.clientWidth < 520;
+        const columns = compact ? 4 : 6;
+        const rows = Math.ceil(fishLimit() / columns);
+        const occupied = new Set([...field.children].map(fish => fish.dataset.spot));
+        const openSpots = [];
+        for (let row = 0; row < rows; row++) {
+          for (let column = 0; column < columns; column++) {
+            const spot = `${row}-${column}`;
+            if (!occupied.has(spot)) {
+              openSpots.push({
+                spot,
+                left: compact ? 20 + column * 20 : 18 + column * 13,
+                top: compact ? 22 + row * 27 : 24 + row * 25
+              });
+            }
+          }
+        }
+        if (!openSpots.length) return;
+        const position = openSpots[Math.floor(Math.random() * openSpots.length)];
+        addFish({ fromRain: true, index, ...position });
+      }
+
+      function discardFish(fish) {
+        if (!running || !fish) return;
+        const colorName = colorNames[fish.color];
+        caughtFish = null;
+        updateNetTool();
+        discarded += 1;
+        discardedEl.textContent = String(discarded);
+        updateFishCount();
+        showMessage(`把${colorName}鱼丢进垃圾桶啦！`);
+        replenishFish();
+      }
+
+      function catchFish(fish) {
+        if (!running || caughtFish || !fish?.isConnected || fish.disabled) return;
+        caughtFish = {
+          color: fish.dataset.color,
+          id: Number(fish.dataset.id),
+          index: Number(fish.dataset.paletteIndex)
+        };
+        fish.remove();
+        updateFishCount();
+        updateNetTool();
+        showMessage(`捞到${colorNames[caughtFish.color]}鱼啦！移动鱼网去喂猫或丢弃。`);
+      }
+
+      function fishNearNet(x, y) {
+        return [...field.querySelectorAll(".fish:not(:disabled)")].find(fish => {
+          const rect = fish.getBoundingClientRect();
+          const distance = Math.hypot(x - (rect.left + rect.width / 2), y - (rect.top + rect.height / 2));
+          return distance < 58;
+        });
+      }
+
+      function onNetPointerDown(event) {
+        if (!running || event.button !== 0) return;
+        event.preventDefault();
+        netDrag = { startX: event.clientX, startY: event.clientY, moved: false };
+        document.removeEventListener("pointermove", onNetPointerMove);
+        document.addEventListener("pointermove", onNetPointerMove);
+        document.addEventListener("pointerup", onNetPointerUp);
+        document.addEventListener("pointercancel", onNetPointerUp);
+      }
+
+      function onNetPointerMove(event) {
+        if (!running) return;
+        if (netDrag && !netDrag.moved && Math.hypot(event.clientX - netDrag.startX, event.clientY - netDrag.startY) > 7) {
+          netDrag.moved = true;
+          netHeld = true;
+          const ghost = document.createElement("div");
+          ghost.className = "net-ghost";
+          ghost.innerHTML = netTool.querySelector(".net-visual").outerHTML;
+          ghost.querySelector(".net-caught").removeAttribute("id");
+          document.body.append(ghost);
+          netGhost = ghost;
+          netTool.classList.add("dragging");
+          updateNetTool();
+        }
+        if (!netHeld) return;
+        if (!netGhost) return;
+        netGhost.style.left = `${event.clientX}px`;
+        netGhost.style.top = `${event.clientY}px`;
+        if (!caughtFish) {
+          const fish = fishNearNet(event.clientX, event.clientY);
+          if (fish) catchFish(fish);
+        }
+        const target = document.elementFromPoint(event.clientX, event.clientY)?.closest(".cat-card, .trash-bin");
+        cats.forEach(cat => cat.classList.toggle("over", cat === target));
+        trashBin.classList.toggle("over", trashBin === target);
+        if (caughtFish) deliverFish(target);
+      }
+
+      function onNetPointerUp(event) {
+        document.removeEventListener("pointerup", onNetPointerUp);
+        document.removeEventListener("pointercancel", onNetPointerUp);
+        if (!netDrag) return;
+        const current = netDrag;
+        netDrag = null;
+        if (!netHeld) document.removeEventListener("pointermove", onNetPointerMove);
+        cats.forEach(cat => cat.classList.remove("over"));
+        trashBin.classList.remove("over");
+        netTool.classList.remove("dragging");
+        if (current.moved && event.type === "pointerup" && caughtFish) {
+          const target = document.elementFromPoint(event.clientX, event.clientY);
+          deliverFish(target?.closest(".cat-card, .trash-bin"));
+        }
+        if (event.pointerType !== "mouse") {
+          netGhost?.remove();
+          netGhost = null;
+        }
+      }
+
+      function deliverFish(target) {
+        const cat = target?.closest(".cat-card");
+        const bin = target?.closest(".trash-bin");
+        if (cat) eat(caughtFish, cat);
+        else if (bin) discardFish(caughtFish);
+      }
+
+      netTool.addEventListener("pointerdown", onNetPointerDown);
+
+      field.addEventListener("pointerdown", event => {
+        if (!netHeld || event.pointerType === "mouse") return;
+        const fish = event.target.closest(".fish");
+        if (!fish || fish.disabled || caughtFish) return;
+        event.preventDefault();
+        catchFish(fish);
+        if (netGhost) {
+          netGhost.style.left = `${event.clientX}px`;
+          netGhost.style.top = `${event.clientY}px`;
+        }
+      });
+
+      cats.forEach(cat => cat.addEventListener("click", () => {
+        if (!running) return;
+        if (!caughtFish) {
+          if (!netHeld) showMessage("先拖动鱼网，从池塘里捞一条鱼！");
+          return;
+        }
+        eat(caughtFish, cat);
+      }));
+
+      trashBin.addEventListener("click", () => {
+        if (!running) return;
+        if (!caughtFish) {
+          if (!netHeld) showMessage("先用鱼网捞到鱼，再放进垃圾桶哦！");
+          return;
+        }
+        discardFish(caughtFish);
+      });
+
+      function endGame(won) {
+        if (!running) return;
+        running = false;
+        window.clearInterval(timer);
+        window.clearInterval(rainTimer);
+        document.removeEventListener("pointermove", onNetPointerMove);
+        document.removeEventListener("pointerup", onNetPointerUp);
+        document.removeEventListener("pointercancel", onNetPointerUp);
+        netGhost?.remove();
+        netGhost = null;
+        netDrag = null;
+        netHeld = false;
+        netTool.classList.remove("dragging", "in-hand");
+        caughtFish = null;
+        updateNetTool();
+        title.textContent = won ? "太棒啦，猫猫吃饱啦！" : "时间到啦，再来一次？";
+        copy.innerHTML = won
+          ? `两只猫咪合力拿到 <strong>${score} 分</strong>！<br>你是喂鱼小能手～`
+          : `最后得到了 <strong>${score} 分</strong>。<br>再喂几条鱼就能达到 100 分啦！`;
+        startButton.textContent = "再玩一次";
+        overlay.classList.remove("hidden");
+      }
+
+      function startGame() {
+        window.clearInterval(timer);
+        window.clearInterval(rainTimer);
+        document.removeEventListener("pointermove", onNetPointerMove);
+        document.removeEventListener("pointerup", onNetPointerUp);
+        document.removeEventListener("pointercancel", onNetPointerUp);
+        netGhost?.remove();
+        netGhost = null;
+        netDrag = null;
+        netHeld = false;
+        netTool.classList.remove("dragging", "in-hand");
+        field.replaceChildren();
+        document.querySelectorAll(".toast").forEach(el => el.remove());
+        cats.forEach(cat => cat.classList.remove("eating", "over", "wrong"));
+        trashBin.classList.remove("over");
+        score = 0;
+        discarded = 0;
+        eatCounts.white = 0;
+        eatCounts.gray = 0;
+        seconds = 120;
+        running = true;
+        caughtFish = null;
+        updateNetTool();
+        updateScore();
+        document.querySelector("#white-eaten").textContent = "0";
+        document.querySelector("#gray-eaten").textContent = "0";
+        discardedEl.textContent = "0";
+        message.textContent = defaultMessage;
+        timeEl.textContent = String(seconds);
+        for (let i = 0; i < 10; i++) dropFish();
+        overlay.classList.add("hidden");
+        rainTimer = window.setInterval(() => {
+          if (running && field.children.length < fishLimit()) dropFish();
+        }, 1200);
+        timer = window.setInterval(() => {
+          seconds -= 1;
+          timeEl.textContent = String(seconds);
+          if (seconds <= 0) endGame(score >= 100);
+        }, 1000);
+      }
+
+      startButton.addEventListener("click", startGame);
+    })();
+  </script>
+</body>
+</html>

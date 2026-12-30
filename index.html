@@ -418,9 +418,6 @@
     }
     .net-tool.carrying .net-status { color: #327985; background: #f4ffdf; }
     .net-tool.in-hand { opacity: 0; pointer-events: none; }
-    @media (hover: none) {
-      .net-tool.in-hand { opacity: 1; pointer-events: auto; }
-    }
     .net-ghost {
       position: fixed;
       z-index: 30;
@@ -434,6 +431,16 @@
     .net-ghost .net-visual { width: 92px; height: 116px; }
     .net-ghost .net-status { display: none; }
     .net-tool.dragging { opacity: .3; }
+    .net-tool.touch-held {
+      position: fixed;
+      top: var(--held-y);
+      right: auto;
+      left: var(--held-x);
+      z-index: 30;
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -24px);
+    }
     .fish.just-dropped { animation: fish-splash .55s ease-out both; }
     .fish.just-dropped:disabled { pointer-events: none; }
     @keyframes fish-splash {
@@ -963,6 +970,11 @@
         if (event.pointerType !== "mouse") {
           netGhost?.remove();
           netGhost = null;
+          if (current.moved && netHeld) {
+            netTool.style.setProperty("--held-x", `${event.clientX}px`);
+            netTool.style.setProperty("--held-y", `${event.clientY}px`);
+            netTool.classList.add("touch-held");
+          }
         }
       }
 
@@ -1017,7 +1029,7 @@
         netGhost = null;
         netDrag = null;
         netHeld = false;
-        netTool.classList.remove("dragging", "in-hand");
+        netTool.classList.remove("dragging", "in-hand", "touch-held");
         caughtFish = null;
         updateNetTool();
         title.textContent = won ? "太棒啦，猫猫吃饱啦！" : "时间到啦，再来一次？";
@@ -1038,7 +1050,7 @@
         netGhost = null;
         netDrag = null;
         netHeld = false;
-        netTool.classList.remove("dragging", "in-hand");
+        netTool.classList.remove("dragging", "in-hand", "touch-held");
         field.replaceChildren();
         document.querySelectorAll(".toast").forEach(el => el.remove());
         cats.forEach(cat => cat.classList.remove("eating", "over", "wrong"));
